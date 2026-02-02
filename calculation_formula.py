@@ -113,6 +113,7 @@ def erase_num_and_sign(i):
 
 
 def push_number(token):
+    global neg
     global neg_change
 
     try:
@@ -122,6 +123,8 @@ def push_number(token):
 
         else:
             Numbers.append(float(token))
+
+        neg = False
 
     except ValueError:
         error_occurred()
@@ -141,6 +144,7 @@ while True:
         Close_Paren = []
         paren_nest = 0
         number = ""
+        neg = False
         neg_change = False
 
         for num in formura:
@@ -171,6 +175,7 @@ while True:
                         if number == "":
 
                             # Just change to negative.
+                            neg = True
                             neg_change = not neg_change
 
                         else:
@@ -201,14 +206,18 @@ while True:
 
 
                 elif num in "({[":
-                    if neg_change:
+                    if neg:
                         if number == "":
                             push_number(1)
 
+                            if Signs != [] and not len(Signs) in Open_Paren:
+
+                                # Fucking Nest
+                                if Signs[-1] == "/":
+                                    Signs.append("/")
+
                         else:
                             push_number(number)
-
-                        neg_change = False
 
                     elif number != "":
                         push_number(number)
@@ -234,8 +243,6 @@ while True:
                                 push_number(0)
 
                             else:
-
-                                # Fucking Nest
                                 if Signs[-1] in "+-":
                                     push_number(0)
 
@@ -254,7 +261,7 @@ while True:
                     break
 
 
-                if not (num in "()" or neg_change):
+                if not (num in "()" or neg):
                     Signs.append(num)
 
 
